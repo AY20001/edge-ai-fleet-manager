@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block breadcrumb %}Update jobs{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">FUTURE FLEET OPERATIONS</div><h1>Update jobs</h1><p>Job storage is prepared; remote execution has not been enabled.</p></div><span class="status neutral">Execution disabled</span></div>
+<section class="panel"><div class="panel-header"><h2>Update orchestration — next phase</h2></div><div class="feature-copy"><p>Once inventory synchronization is verified and SSH reachability is confirmed, this area can launch <code>edge_fleet update</code> on selected LPUs through a controlled worker pool.</p><p>Planned protections: canary groups, 25 configurable concurrent workers, per-site limits, per-device locks, version verification, failure thresholds and post-update health checks.</p><p><strong>Updates cannot be launched from this MVP.</strong> The database tables are provided for forward compatibility only.</p></div></section>
+{% endblock %}

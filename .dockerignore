@@ -1,0 +1,6 @@
+.env
+.env.*
+.demo-password
+secrets/
+.git/
+__pycache__/

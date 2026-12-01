@@ -1,0 +1,240 @@
+
+{% extends "base.html" %}
+{% block breadcrumb %}Overview{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">FLEET OPERATIONS</div>
+    <h1>LPU overview</h1>
+    <p>Central visibility across your deployed Edge AI devices.</p>
+  </div>
+  <a class="button button-dark" href="/devices">
+    Browse all LPUs ↗
+  </a>
+</div>
+
+<!-- Inventory metrics -->
+<div class="metric-grid">
+  <div class="metric">
+    <div class="metric-label">Total registered LPUs</div>
+    <div class="metric-value">{{ total }}</div>
+    <div class="metric-detail">All registered devices</div>
+  </div>
+
+  <div class="metric">
+    <div class="metric-label">Present in source</div>
+    <div class="metric-value">{{ active }}</div>
+    <div class="metric-detail">Present in latest successful sync</div>
+  </div>
+
+  <div class="metric">
+    <div class="metric-label">Active licenses</div>
+    <div class="metric-value">{{ license_counts.active }}</div>
+    <div class="metric-detail">Not expiring within 30 days</div>
+  </div>
+
+  <div class="metric">
+    <div class="metric-label">Missing from sheet</div>
+    <div class="metric-value">{{ missing }}</div>
+    <div class="metric-detail">History retained for review</div>
+  </div>
+</div>
+
+<!-- License health -->
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h2>License health</h2>
+      <p>Devices currently present in Google Sheets</p>
+    </div>
+    <a class="text-link" href="/licenses">View all licenses ↗</a>
+  </div>
+
+  <div class="license-health-grid">
+    {% for key, label in [
+      ('active', 'Active'),
+      ('expiring', 'Expiring in 30 days'),
+      ('expired', 'Expired'),
+      ('unlicensed', 'Unlicensed'),
+      ('unknown', 'Unknown expiry'),
+      ('not_specified', 'Not specified')
+    ] %}
+    <a class="license-health-item"
+       href="/licenses?status={{ key }}">
+      <span>{{ label }}</span>
+      <strong>{{ license_counts[key] }}</strong>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Projects and synchronization -->
+<div class="two-col">
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Devices by project</h2>
+        <p>Current project assignments</p>
+      </div>
+    </div>
+
+    {% if projects %}
+    <div class="project-list">
+      {% for project, count in projects %}
+      <div class="project-row">
+        <span>{{ project or 'Unassigned' }}</span>
+        <strong>{{ count }}</strong>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill"
+             style="width:{{ (count / active * 100)|round|int if active else 0 }}%">
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">No project records available.</div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Synchronization</h2>
+        <p>Google Sheets synchronization status</p>
+      </div>
+      <span class="status {% if sync and sync.status == 'success' %}success{% elif sync and sync.status == 'failed' %}danger{% else %}neutral{% endif %}">
+        {{ sync.status if sync else 'Not started' }}
+      </span>
+    </div>
+
+    <div class="sync-info">
+      <div>
+        <span>Source</span>
+        <strong>Fleet Inventory</strong>
+      </div>
+      <div>
+        <span>Last run</span>
+        <strong>{{ sync.started_at.strftime('%d %b %Y %H:%M UTC') if sync else '—' }}</strong>
+      </div>
+      <div>
+        <span>Rows processed</span>
+        <strong>{{ sync.rows_read if sync else '—' }}</strong>
+      </div>
+      <div>
+        <span>Changes detected</span>
+        <strong>{{ sync.devices_changed if sync else '—' }}</strong>
+      </div>
+    </div>
+
+    <a class="text-link" href="/sync-history">
+      View synchronization history ↗
+    </a>
+  </section>
+</div>
+
+<!-- Recent fleet history -->
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h2>Recent fleet activity</h2>
+      <p>Changes detected during Google Sheets synchronization</p>
+    </div>
+    <a class="text-link" href="/history">Full history ↗</a>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>DATE (UTC)</th>
+          <th>MAC ADDRESS</th>
+          <th>EVENT</th>
+          <th>DETAILS</th>
+          <th>VALUE</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in events %}
+        <tr>
+          <td>{{ event.timestamp.strftime('%d %b %Y %H:%M') }}</td>
+          <td class="mono">{{ event.mac }}</td>
+          <td>{{ event.kind }}</td>
+          <td>{{ event.description }}</td>
+          <td>{{ event.value }}</td>
+          <td>
+            <a class="open-link"
+               href="/devices/{{event.device_id}}">
+              Open ↗
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="table-empty">
+            No recent activity available.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Recently synchronized devices -->
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h2>Recently synchronized devices</h2>
+      <p>Device registry preview</p>
+    </div>
+    <a class="text-link" href="/devices">View all →</a>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>MAC ADDRESS</th>
+          <th>DEVICE IP</th>
+          <th>PROJECT</th>
+          <th>OWNER</th>
+          <th>BOARD TYPE</th>
+          <th>SHEET STATUS</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in recent %}
+        <tr>
+          <td class="mono">{{ d.mac_address }}</td>
+          <td class="mono">{{ d.ip_address or '—' }}</td>
+          <td>{{ d.project_name or '—' }}</td>
+          <td>{{ d.person_owner or '—' }}</td>
+          <td>{{ d.board_type or '—' }}</td>
+          <td>
+            <span class="status {{ 'success' if d.source_present else 'warning' }}">
+              {{ 'In sheet' if d.source_present else 'Missing' }}
+            </span>
+          </td>
+          <td>
+            <a class="open-link" href="/devices/{{d.id}}">
+              Open ↗
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="table-empty">
+            No synchronized devices available.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}

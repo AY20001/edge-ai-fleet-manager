@@ -1,0 +1,101 @@
+
+{% extends "base.html" %}
+{% block breadcrumb %}Fleet history{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">AUDIT HISTORY</div>
+    <h1>Fleet history</h1>
+    <p>Deployment snapshots and detected changes from Google Sheets.</p>
+  </div>
+  <div class="count-pill">{{total}} events</div>
+</div>
+
+<section class="panel">
+  <div class="filter-row">
+    <form action="/history" method="get" class="search">
+      <input
+        name="q"
+        value="{{q}}"
+        placeholder="Search MAC or project..."
+        aria-label="Search history"
+      >
+
+      <select name="event_type">
+        <option value="all" {% if event_type == 'all' %}selected{% endif %}>All events</option>
+        <option value="deployment" {% if event_type == 'deployment' %}selected{% endif %}>Deployments</option>
+        <option value="change" {% if event_type == 'change' %}selected{% endif %}>Device changes</option>
+      </select>
+
+      <button class="button button-dark" type="submit">Search</button>
+    </form>
+    <a class="text-link" href="/history">Clear</a>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>DATE (UTC)</th>
+          <th>MAC ADDRESS</th>
+          <th>EVENT</th>
+          <th>FIELD</th>
+          <th>PREVIOUS VALUE</th>
+          <th>NEW VALUE</th>
+          <th></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>{{r.timestamp.strftime('%d %b %Y %H:%M')}}</td>
+          <td class="mono strong">{{r.mac}}</td>
+          <td>
+            <span class="status {{'success' if r.kind == 'deployment' else 'warning'}}">
+              {{r.description}}
+            </span>
+          </td>
+          <td>{{r.field}}</td>
+          <td>{{r.old or '—'}}</td>
+          <td>{{r.new or '—'}}</td>
+          <td>
+            <a class="open-link" href="/devices/{{r.device_id}}">
+              Details ↗
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="table-empty">
+            No matching history records.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <span>Page {{current_page}} of {{pages}}</span>
+    <div>
+      {% if current_page > 1 %}
+      <a class="button button-light"
+         href="/history?q={{q|urlencode}}&event_type={{event_type}}&page={{current_page-1}}">
+        ← Previous
+      </a>
+      {% endif %}
+
+      {% if current_page < pages %}
+      <a class="button button-light"
+         href="/history?q={{q|urlencode}}&event_type={{event_type}}&page={{current_page+1}}">
+        Next →
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+

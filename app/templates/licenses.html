@@ -1,0 +1,78 @@
+
+{% extends "base.html" %}
+{% block breadcrumb %}License management{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">LICENSE REGISTRY</div>
+    <h1>License management</h1>
+    <p>Current license status for devices present in Google Sheets.</p>
+  </div>
+</div>
+
+<div class="license-summary">
+  {% for state in ['active', 'expiring', 'expired', 'unlicensed', 'unknown', 'not_specified'] %}
+  <a class="license-summary-card"
+     href="/licenses?status={{state}}">
+    <span>{{state.replace('_', ' ')|title}}</span>
+    <strong>{{counts[state]}}</strong>
+  </a>
+  {% endfor %}
+</div>
+
+<section class="panel">
+  <div class="filter-row">
+    <a class="button button-light" href="/licenses">All devices</a>
+    {% if selected_status %}
+    <strong>Filtered: {{selected_status.replace('_', ' ')|title}}</strong>
+    {% endif %}
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>MAC ADDRESS</th>
+          <th>IP ADDRESS</th>
+          <th>PROJECT</th>
+          <th>LICENSE</th>
+          <th>START DATE</th>
+          <th>EXPIRY DATE</th>
+          <th>STATUS</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td class="mono strong">{{row.device.mac_address}}</td>
+          <td class="mono">{{row.device.ip_address or '—'}}</td>
+          <td>{{row.device.project_name or '—'}}</td>
+          <td>{{row.license.license_name if row.license else 'Not specified'}}</td>
+          <td>{{row.license.start_date_raw if row.license else '—'}}</td>
+          <td>{{row.license.expiry_date_raw if row.license else '—'}}</td>
+          <td>
+            <span class="status {{'success' if row.status == 'active' else 'danger' if row.status == 'expired' else 'warning' if row.status in ['expiring', 'unlicensed'] else 'neutral'}}">
+              {{row.status.replace('_', ' ')|title}}
+            </span>
+          </td>
+          <td>
+            <a class="open-link" href="/devices/{{row.device.id}}">
+              Details ↗
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="table-empty">
+            No devices match this license status.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}

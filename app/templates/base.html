@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>{% block title %}Edge AI Fleet{% endblock %} · edge-fleet</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/redesign.css?v=brand4">
+  <link rel="stylesheet" href="/static/edge_fleet-unified.css?v=logo1">
+  <link rel="icon" type="image/svg+xml" href="/static/edge_fleet-logo.svg?v=logo1">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="/dashboard"><span class="brand-mark brand-logo"><img src="/static/edge_fleet-logo.svg" width="40" height="40" alt=""></span><span><strong>EDGE FLEET</strong><small>FLEET MANAGER</small></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+      <a class="nav-link {% if page=='dashboard' %}active{% endif %}" href="/dashboard"><span>▦</span> Overview</a>
+      <a class="nav-link {% if page=='devices' %}active{% endif %}" href="/devices"><span>▤</span> LPU inventory</a>
+      <a class="nav-link {% if page=='licenses' %}active{% endif %}" href="/licenses"><span>◇</span> License management</a>
+      <a class="nav-link {% if page=='history' %}active{% endif %}" href="/history"><span>◷</span> Fleet history</a>
+      <a class="nav-link {% if page=='sync' %}active{% endif %}" href="/sync-history"><span>↻</span> Sync history</a>
+      <a class="nav-link {% if page=='updates' %}active{% endif %}" href="/updates"><span>⇅</span> Update jobs</a>
+      <form action="/logout" method="post" class="logout-form"><button type="submit" class="nav-link logout-control"><span aria-hidden="true">↪</span> Sign out</button></form>
+    </nav>
+    <div class="sidebar-bottom"><div class="tiny-label">DATA SOURCE</div><div>Google Sheets → PostgreSQL</div>{% if sheet_link %}<a href="{{ sheet_link }}" target="_blank" rel="noopener">Open source sheet ↗</a>{% else %}<span>Demo inventory</span>{% endif %}<p>Changes sync automatically. Password column is excluded.</p></div>
+  </aside>
+  <main>
+    <header class="topbar"><div><span class="breadcrumb">Operations</span><span class="slash">/</span><strong>{% block breadcrumb %}Overview{% endblock %}</strong></div><div class="top-actions"><span class="environment">INTERNAL PORTAL</span><span class="avatar" title="Signed in as {{user}}">{{user[:1]|upper}}</span></div></header>
+    <div class="content">{% block content %}{% endblock %}</div>
+  </main>
+</div>
+</body>
+</html>

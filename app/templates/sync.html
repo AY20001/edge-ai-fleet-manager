@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block breadcrumb %}Sync history{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">SOURCE RECONCILIATION</div><h1>Synchronization history</h1><p>Automatic read-only imports from your Google Sheet.</p></div>{% if sheet_link %}<a class="button button-light" href="{{sheet_link}}" target="_blank" rel="noopener">Open source sheet ↗</a>{% else %}<span>Demo inventory</span>{% endif %}</div>
+<section class="panel"><div class="panel-header"><h2>Recent runs</h2><span class="muted">Up to 40 runs</span></div><div class="table-scroll"><table><thead><tr><th>STARTED (UTC)</th><th>RESULT</th><th>ROWS</th><th>NEW</th><th>CHANGED</th><th>MISSING</th><th>MESSAGE</th></tr></thead><tbody>{% for run in runs %}<tr><td>{{run.started_at.strftime('%d %b %Y %H:%M')}}</td><td><span class="status {{'success' if run.status=='success' else 'danger' if run.status=='failed' else 'neutral'}}">{{run.status}}</span></td><td>{{run.rows_read}}</td><td>{{run.devices_added}}</td><td>{{run.devices_changed}}</td><td>{{run.devices_missing}}</td><td>{{run.error_message or '—'}}</td></tr>{% else %}<tr><td colspan="7" class="table-empty">No synchronization runs yet.</td></tr>{% endfor %}</tbody></table></div></section>
+<div class="info-panel">The worker checks every {{'configured interval'}}. If Google Sheets cannot be reached, existing inventory remains available. Removed rows are flagged rather than deleted.</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+/* The provided original EDGE FLEET logo replaces the V2 geometric approximation. */
+:root{--orange:#ff9200;--orange-bright:#ffb33b}
+.masthead .brand{display:flex;align-items:center;gap:14px}
+.masthead .brand-mark.brand-logo{display:grid;place-items:center;position:relative;width:55px;height:55px;min-width:55px;transform:none;background:#171717;border:1px solid #38302a;border-radius:12px;box-shadow:0 7px 22px #0008;overflow:hidden}
+.masthead .brand-logo img{display:block;width:44px;height:44px;object-fit:contain;mix-blend-mode:screen}
+.masthead .brand-title{font-size:20px;font-weight:800;letter-spacing:.018em}
+.auth-card:before{background:linear-gradient(90deg,#ff9200,#ffc05b 38%,transparent 85%)}
+.login-button{background:linear-gradient(100deg,#ff9200,#ffb53b);color:#211301}
+.field input:focus-visible{border-color:#ff9b11;box-shadow:0 0 0 3px #ff920033}
+@media(max-width:550px){.masthead .brand-mark.brand-logo{width:45px;height:45px;min-width:45px}.masthead .brand-logo img{width:37px;height:37px}.masthead .brand-title{font-size:17px}}

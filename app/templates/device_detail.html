@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{device.mac_address}}{% endblock %}
+{% block breadcrumb %}LPU details{% endblock %}
+{% block content %}
+<a href="/devices" class="back-link">← Back to inventory</a>
+<div class="page-heading"><div><div class="eyebrow">DEVICE PROFILE · LPU-{{'%04d'|format(device.id)}}</div><h1 class="mono-head">{{device.mac_address}}</h1><p>{{device.project_name or 'Project not assigned'}} · {{device.board_type or 'Board not specified'}}</p></div><span class="status large {{'success' if device.source_present else 'warning'}}">{{'Present in sheet' if device.source_present else 'Missing from source sheet'}}</span></div>
+<div class="two-col detail-layout"><section class="panel"><div class="panel-header"><h2>Hardware & network</h2></div><dl class="details"><div><dt>MAC address</dt><dd class="mono">{{device.mac_address}}</dd></div><div><dt>IP address</dt><dd class="mono">{{device.ip_address or '—'}}</dd></div><div><dt>Board type</dt><dd>{{device.board_type or '—'}}</dd></div><div><dt>Storage</dt><dd>{{device.storage or '—'}}</dd></div><div><dt>Channel</dt><dd>{{device.channel or '—'}}</dd></div><div><dt>Duration</dt><dd>{{device.duration or '—'}}</dd></div><div><dt>SSH port</dt><dd>{{device.ssh_port if device.ssh_port else '—'}}</dd></div><div><dt>SSH username</dt><dd>{{device.ssh_username or '—'}}</dd></div><div>
+    <dt>Current project</dt>
+    <dd>{{device.project_name or '—'}}</dd>
+</div><div><dt>Person owner</dt><dd>{{device.person_owner or '—'}}</dd></div><div><dt>Source sheet row</dt><dd>{{device.source_row or '—'}}</dd><div>
+    <dt>First imported</dt>
+    <dd>{{device.first_imported_at.strftime('%d %b %Y %H:%M UTC') if device.first_imported_at else '—'}}</dd>
+</div>
+<div>
+    <dt>Last synchronized</dt>
+    <dd>{{device.last_synced_at.strftime('%d %b %Y %H:%M UTC') if device.last_synced_at else '—'}}</dd>
+</div></div></dl><p class="security-note">SSH passwords are deliberately not imported or displayed.</p></section>
+<section class="panel"><div class="panel-header"><h2>Current license</h2></div>{% if licenses and licenses[0].ended_at is none %}{% set lic = licenses[0] %}<div class="license-feature"><div class="license-icon">◇</div><div><div class="tiny-label">ASSIGNED LICENSE</div><h3>{{lic.license_name or 'No name provided'}}</h3></div></div><dl class="details"><div><dt>Start date (sheet)</dt><dd>{{lic.start_date_raw or '—'}}</dd></div><div><dt>Expiry date (sheet)</dt><dd>{{lic.expiry_date_raw or '—'}}</dd></div><div><dt>First observed in DB</dt><dd>{{lic.first_observed_at.strftime('%d %b %Y') }}</dd></div></dl>{% else %}<div class="empty">No active license assignment in the latest source data.</div>{% endif %}
+<div class="subsection"><h3>License assignment history</h3>{% for lic in licenses %}<div class="history-item"><span class="status {{'success' if lic.ended_at is none else 'neutral'}}">{{'Current' if lic.ended_at is none else 'Previous'}}</span><div><strong>{{lic.license_name or '(unnamed)'}}</strong><small>Start: {{lic.start_date_raw or '—'}} · Exp: {{lic.expiry_date_raw or '—'}}</small><small>Observed: {{lic.first_observed_at.strftime('%d %b %Y %H:%M UTC')}}{% if lic.ended_at %} · Ended: {{lic.ended_at.strftime('%d %b %Y') }}{% endif %}</small></div></div>{% else %}<p class="muted">No license history yet.</p>{% endfor %}</div></section></div>
+<div class="two-col"><section class="panel"><div class="panel-header"><h2>Project / deployment history</h2></div><p class="muted padded">These are source snapshots and detected project changes, not independently verified installation events.</p>{% for event in deployments %}<div class="history-item"><span class="history-dot"></span><div><strong>{{event.project_name or 'Unassigned'}}</strong><small>{{'First imported snapshot' if event.event_type=='initial_snapshot' else 'Project changed in Sheet'}} · {{event.observed_at.strftime('%d %b %Y %H:%M UTC')}}</small></div></div>{% else %}<div class="empty">No deployment snapshots yet.</div>{% endfor %}</section>
+<section class="panel"><div class="panel-header"><h2>Change log</h2></div>{% for event in changes %}<div class="history-item"><span class="history-dot"></span><div><strong>{{event.field_name.replace('_',' ')|title}}</strong><small>{{event.previous_value or '—'}} → {{event.new_value or '—'}}</small><small>{{event.observed_at.strftime('%d %b %Y %H:%M UTC')}}</small></div></div>{% else %}<div class="empty">No changes recorded since initial import.</div>{% endfor %}</section></div>
+{% endblock %}

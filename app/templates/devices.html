@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block breadcrumb %}LPU inventory{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">ASSET REGISTRY</div><h1>LPU inventory</h1><p>Search devices, deployments, licenses and owners.</p></div><div class="count-pill">{{total}} results</div></div>
+<section class="panel"><div class="filter-row"><form action="/devices" method="get" class="search"><span>⌕</span><input name="q" type="search" value="{{q}}" placeholder="Search MAC, IP, project, owner, board or license..." aria-label="Search devices"><button class="button button-dark" type="submit">Search</button></form>{% if q %}<a class="text-link" href="/devices">Clear</a>{% endif %}</div>
+<div class="table-scroll"><table><thead><tr><th>MAC ADDRESS</th><th>IP ADDRESS</th><th>PROJECT</th><th>OWNER</th><th>CHANNEL</th><th>DURATION</th><th>LICENSE</th><th>BOARD</th><th>SYNC</th><th></th></tr></thead><tbody>{% for d in devices %}<tr><td class="mono strong">{{d.mac_address}}</td><td class="mono">{{d.ip_address or '—'}}</td><td>{{d.project_name or '—'}}</td>
+<td>{{d.person_owner or '—'}}</td><td>{{d.channel or '—'}}</td><td>{{d.duration or '—'}}</td>
+<td>{{licenses[d.id].license_name if d.id in licenses else '—'}}</td><td>{{d.board_type or '—'}}</td><td><span class="status {{'success' if d.source_present else 'warning'}}">{{'Present' if d.source_present else 'Missing'}}</span></td><td><a class="open-link" href="/devices/{{d.id}}">Details ↗</a></td></tr>{% else %}<tr><td colspan="10" class="table-empty">No matching LPUs. {% if not q %}Check the Google Sheets sync status.{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="pagination"><span>Page {{current_page}} of {{pages}}</span><div>{% if current_page>1 %}<a class="button button-light" href="/devices?q={{q|urlencode}}&page={{current_page-1}}">← Previous</a>{% endif %}{% if current_page<pages %}<a class="button button-light" href="/devices?q={{q|urlencode}}&page={{current_page+1}}">Next →</a>{% endif %}</div></div></section>
+{% endblock %}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="dark">
+  <title>Sign in — EDGE FLEET Fleet Manager</title>
+  <link rel="stylesheet" href="/static/login.css?v=fleet-v2">
+  <link rel="icon" type="image/svg+xml" href="/static/edge_fleet-logo.svg?v=logo1">
+  <link rel="stylesheet" href="/static/edge_fleet-login-brand.css?v=logo1">
+</head>
+<body>
+<div class="ambient ambient-one" aria-hidden="true"></div>
+<div class="ambient ambient-two" aria-hidden="true"></div>
+<div class="shell">
+  <header class="masthead">
+    <div class="brand" aria-label="Edge AI Fleet Manager">
+      <span class="brand-mark brand-logo"><img src="/static/edge_fleet-logo.svg" width="44" height="44" alt=""></span>
+      <span class="brand-title">EDGE FLEET<span class="brand-sub"> / FLEET MANAGER</span></span>
+    </div>
+    <div class="masthead-meta"><span class="dot" aria-hidden="true"></span> INTERNAL OPERATIONS PORTAL</div>
+  </header>
+
+  <main class="workspace">
+    <section class="welcome" aria-labelledby="welcome-title">
+      <div class="welcome-top">
+        <div class="eyebrow"><span class="line" aria-hidden="true"></span> THE DEPLOYMENT WORKSPACE</div>
+        <h1 id="welcome-title">One fleet.<br><span>Every deployment</span><br>accounted for.</h1>
+        <p class="lead">The operational home for your Edge AI LPUs. Find devices by MAC, track licenses, and trace changes from the deployment register.</p>
+      </div>
+
+      <div class="pipeline" aria-label="Fleet information flow">
+        <div class="pipeline-head"><span>HOW FLEET DATA FLOWS</span><span class="pipeline-tag">INVENTORY WORKFLOW</span></div>
+        <div class="flowline">
+          <div class="flow-node"><span class="node-icon" aria-hidden="true">01</span><div><strong>Deployment sheet</strong><small>Source inventory</small></div></div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node"><span class="node-icon" aria-hidden="true">02</span><div><strong>Fleet registry</strong><small>Synced device records</small></div></div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node"><span class="node-icon" aria-hidden="true">03</span><div><strong>Operational view</strong><small>Search · audit · review</small></div></div>
+        </div>
+      </div>
+
+      <div class="capabilities">
+        <span><i aria-hidden="true"></i> Device inventory</span>
+        <span><i aria-hidden="true"></i> License lifecycle</span>
+        <span><i aria-hidden="true"></i> Deployment history</span>
+      </div>
+    </section>
+
+    <section class="auth-side" aria-labelledby="auth-title">
+      <div class="auth-card">
+        <div class="auth-head">
+          <div class="access-indicator"><span class="access-icon" aria-hidden="true">↳</span> AUTHORIZED ACCESS</div>
+          <div class="auth-decoration" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        </div>
+        <h2 id="auth-title">Welcome back<span class="orange">.</span></h2>
+        <p class="auth-description">Sign in to open your fleet workspace.</p>
+        {% if error %}<div class="error" id="login-error" role="alert">{{ error }}</div>{% endif %}
+        <form action="/login" method="post" novalidate>
+          <div class="field">
+            <label for="username">ADMIN USERNAME</label>
+            <input id="username" name="username" type="text" autocomplete="username" placeholder="Enter admin username" required autofocus {% if error %}aria-invalid="true" aria-describedby="login-error"{% endif %}>
+          </div>
+          <div class="field">
+            <label for="password">PASSWORD</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required {% if error %}aria-invalid="true" aria-describedby="login-error"{% endif %}>
+          </div>
+          <div class="form-footnote"><span class="secure-dot" aria-hidden="true"></span> Session protected · Internal use</div>
+          <button type="submit" class="login-button">Enter fleet manager <span aria-hidden="true">↗</span></button>
+        </form>
+        <div class="help-note">Having access trouble? Contact the fleet portal administrator.</div>
+      </div>
+      <div class="auth-footer"><span>EDGE FLEET <b>FLEET</b></span><span>EDGE AI · EDGE AI OPERATIONS</span></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
