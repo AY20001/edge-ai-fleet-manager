@@ -97,3 +97,46 @@ class UpdateJobDevice(Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     result_message: Mapped[str] = mapped_column(Text, default="")
     __table_args__ = (UniqueConstraint("job_id", "device_id", name="uq_job_device"),)
+
+class PortalUser(Base):
+    __tablename__ = "portal_users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(128), unique=True, nullable=False)
+    password_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    role: Mapped[str] = mapped_column(String(16), nullable=False)
+    active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+
+class PortalSession(Base):
+    __tablename__ = "portal_sessions"
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("portal_users.id"), index=True)
+    expires_at: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class RegistrationRequest(Base):
+    __tablename__ = "portal_registration_requests"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(128), unique=True, nullable=False)
+    email: Mapped[str] = mapped_column(String(254), unique=True, nullable=False)
+    password_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), default="pending", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class RegistrationDecision(Base):
+    __tablename__ = "portal_registration_decisions"
+    registration_id: Mapped[int] = mapped_column(ForeignKey("portal_registration_requests.id"), primary_key=True)
+    actor_username: Mapped[str] = mapped_column(String(128), nullable=False)
+    decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    decision: Mapped[str] = mapped_column(String(16), nullable=False)
+
+
+class PasswordReset(Base):
+    __tablename__ = "portal_password_resets"
+    user_id: Mapped[int] = mapped_column(ForeignKey("portal_users.id"), primary_key=True)
+    nonce: Mapped[str] = mapped_column(String(32), nullable=False)
+    code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[int] = mapped_column(Integer, nullable=False)
+    resend_after: Mapped[int] = mapped_column(Integer, nullable=False)
+    attempts_left: Mapped[int] = mapped_column(Integer, nullable=False)

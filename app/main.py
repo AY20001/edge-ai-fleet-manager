@@ -8,7 +8,7 @@ from sqlalchemy import select, func, or_, exists, desc, text
 from sqlalchemy.orm import Session
 from app.database import get_db, init_db
 from app.models import Device, LicenseAssignment, DeploymentHistory, DeviceChange, SyncRun, UpdateJob
-from app.portal_auth import require_portal_admin as require_admin
+from app.portal_auth import require_portal_user, bootstrap_admin, session_account
 from app.portal_routes import add_portal_routes
 from app.license_utils import license_status
 
@@ -16,6 +16,7 @@ from app.license_utils import license_status
 async def lifespan(app):
     # create_all is sufficient for a greenfield MVP. Use Alembic before schema upgrades.
     init_db()
+    bootstrap_admin()
     yield
 
 
@@ -26,6 +27,8 @@ add_portal_routes(app, templates)
 
 
 def template(request, name, **kwargs):
+    account = session_account(request)
+    kwargs['is_portal_admin'] = bool(account and account.role == 'admin')
     return templates.TemplateResponse(request=request, name=name, context={"request": request, "sheet_link": ("https://docs.google.com/spreadsheets/d/" + os.environ["GOOGLE_SHEET_ID"] + "/edit") if os.getenv("FLEET_SOURCE") == "sheets" and os.getenv("GOOGLE_SHEET_ID") else "", **kwargs})
 
 
@@ -49,7 +52,7 @@ def latest_sync(db):
 def dashboard(
     request: Request,
     db: Session = Depends(get_db),
-    user: str = Depends(require_admin),
+    user: str = Depends(require_portal_user),
 ):
     # Inventory summary
     total = db.scalar(
@@ -203,7 +206,7 @@ def dashboard(
 
 
 @app.get("/devices", response_class=HTMLResponse)
-def device_list(request: Request, q: str = "", page: int = 1, db: Session = Depends(get_db), user: str = Depends(require_admin)):
+def device_list(request: Request, q: str = "", page: int = 1, db: Session = Depends(get_db), user: str = Depends(require_portal_user)):
     page = max(1, page)
     query = select(Device)
     if q.strip():
@@ -225,7 +228,7 @@ def device_list(request: Request, q: str = "", page: int = 1, db: Session = Depe
 
 
 @app.get("/devices/{device_id}", response_class=HTMLResponse)
-def device_detail(device_id: int, request: Request, db: Session = Depends(get_db), user: str = Depends(require_admin)):
+def device_detail(device_id: int, request: Request, db: Session = Depends(get_db), user: str = Depends(require_portal_user)):
     device = db.get(Device, device_id)
     if device is None:
         raise HTTPException(status_code=404, detail="LPU not found")
@@ -236,13 +239,13 @@ def device_detail(device_id: int, request: Request, db: Session = Depends(get_db
 
 
 @app.get("/sync-history", response_class=HTMLResponse)
-def sync_history(request: Request, db: Session = Depends(get_db), user: str = Depends(require_admin)):
+def sync_history(request: Request, db: Session = Depends(get_db), user: str = Depends(require_portal_user)):
     runs = db.scalars(select(SyncRun).order_by(SyncRun.id.desc()).limit(40)).all()
     return template(request, "sync.html", page="sync", user=user, runs=runs, sync=latest_sync(db))
 
 
 @app.get("/updates", response_class=HTMLResponse)
-def updates(request: Request, db: Session = Depends(get_db), user: str = Depends(require_admin)):
+def updates(request: Request, db: Session = Depends(get_db), user: str = Depends(require_portal_user)):
     jobs = db.scalars(select(UpdateJob).order_by(UpdateJob.id.desc()).limit(30)).all()
     return template(request, "updates.html", page="updates", user=user, jobs=jobs, sync=latest_sync(db))
 
@@ -253,7 +256,7 @@ def devices_api(
     q: str = "",
     limit: int = 100,
     db: Session = Depends(get_db),
-    user: str = Depends(require_admin),
+    user: str = Depends(require_portal_user),
 ):
     limit = min(max(limit, 1), 100)
     qry = select(Device).order_by(Device.id)
@@ -289,7 +292,7 @@ def license_list(
     request: Request,
     status: str = "",
     db: Session = Depends(get_db),
-    user: str = Depends(require_admin),
+    user: str = Depends(require_portal_user),
 ):
     valid_statuses = {
         "active", "expiring", "expired",
@@ -355,7 +358,7 @@ def fleet_history(
     event_type: str = "all",
     page: int = 1,
     db: Session = Depends(get_db),
-    user: str = Depends(require_admin),
+    user: str = Depends(require_portal_user),
 ):
     page = max(1, page)
     per_page = 25

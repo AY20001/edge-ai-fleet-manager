@@ -51,6 +51,25 @@ Docker Compose runs the web service, synchronization worker and database as sepa
 
 The default demo contains 120 fictional devices across six fictional sites. The default web binding is localhost. Remote deployments require HTTPS, secure cookies and appropriate access controls.
 
+## Account approval and password recovery
+
+Users request an account from the sign-in page. Administrators verify the requester and
+their email address, then approve or reject the request from **Account requests**.
+The portal supports two roles. Admins review account requests. Viewers can read fleet data.
+Approval grants the Viewer role. Each decision records the administrator and time.
+
+To enable the **Forgot password?** link, set these values in the server's local `.env`:
+
+- `PORTAL_GMAIL_USER` is the Gmail sender address.
+- `PORTAL_GMAIL_APP_PASSWORD` is that account's app password.
+- `PORTAL_RESET_SECRET` is a random secret of at least 32 characters. Generate one with `openssl rand -hex 32`.
+
+Apply the configuration with `docker compose up -d --no-deps --force-recreate web`.
+Recovery uses the email on the approved account request. Accounts created outside that
+workflow, including the bootstrap administrator, use administrator-assisted recovery.
+Codes expire after 10 minutes and a successful reset signs out existing sessions. Automated tests
+simulate email delivery. Live Gmail delivery requires your own sender configuration.
+
 ## Engineering and validation
 
 - Python / FastAPI, Jinja templates, SQLAlchemy and PostgreSQL
@@ -66,8 +85,10 @@ The demo is a functional baseline, not a benchmark of production fleet capacity.
 - [x] License and deployment history
 - [x] Scheduled synchronization
 - [x] Synthetic demo and automated tests
-- [ ] Multi-user accounts and role-based authorization
-- [ ] Email verification and password recovery
+- [x] Multi-user accounts and role-based authorization
+- [x] Administrator approval and decision history
+- [x] Password recovery for accounts with an administrator-approved email
+- [ ] Self-service email verification
 - [ ] Device availability and health telemetry
 - [ ] Controlled remote update jobs with audit trails
 - [ ] Load testing, backup/restore validation and deployment hardening
@@ -78,4 +99,4 @@ Set `FLEET_SOURCE=sheets`, configure your own sheet ID and tab, and mount a read
 
 ## Data and security
 
-This public portfolio version contains synthetic inventory, not company records. Keep `.env`, service-account keys and database backups private. The current implementation has single-administrator authentication; production-grade multi-user authorization and remote device management remain future work.
+This public portfolio version contains synthetic inventory, not company records. Keep `.env`, service-account keys and database backups private. Remote device management and production deployment hardening remain future work.

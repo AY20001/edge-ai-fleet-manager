@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Account requests{% endblock %}
+{% block breadcrumb %}Account requests{% endblock %}
+{% block content %}
+<h1>Account requests</h1>
+<p>Approved accounts receive the Viewer role. Verify the requester and their email before approving.</p>
+{% if registrations %}
+<table>
+  <thead><tr><th>Username</th><th>Email</th><th>Requested (UTC)</th><th>Decision</th></tr></thead>
+  <tbody>
+  {% for registration in registrations %}
+    <tr>
+      <td>{{ registration.username }}</td>
+      <td>{{ registration.email }}</td>
+      <td>{{ registration.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>
+        <form method="post" action="/admin/account-requests/{{ registration.id }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button type="submit" name="decision" value="approved">Approve</button>
+          <button type="submit" name="decision" value="rejected">Reject</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No pending requests.</p>
+{% endif %}
+
+<h2>Recent decisions</h2>
+{% if decisions %}
+<table>
+  <thead><tr><th>Username</th><th>Decision</th><th>Administrator</th><th>Time (UTC)</th></tr></thead>
+  <tbody>
+  {% for decision in decisions %}
+    <tr>
+      <td>{{ decision.username }}</td>
+      <td>{{ decision.decision|capitalize }}</td>
+      <td>{{ decision.actor_username }}</td>
+      <td>{{ decision.decided_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No decisions recorded.</p>
+{% endif %}
+{% endblock %}

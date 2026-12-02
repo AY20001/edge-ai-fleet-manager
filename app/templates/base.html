@@ -22,6 +22,9 @@
       <a class="nav-link {% if page=='history' %}active{% endif %}" href="/history"><span>◷</span> Fleet history</a>
       <a class="nav-link {% if page=='sync' %}active{% endif %}" href="/sync-history"><span>↻</span> Sync history</a>
       <a class="nav-link {% if page=='updates' %}active{% endif %}" href="/updates"><span>⇅</span> Update jobs</a>
+      {% if is_portal_admin %}
+      <a class="nav-link {% if page=='account-requests' %}active{% endif %}" href="/admin/account-requests">Account requests</a>
+      {% endif %}
       <form action="/logout" method="post" class="logout-form"><button type="submit" class="nav-link logout-control"><span aria-hidden="true">↪</span> Sign out</button></form>
     </nav>
     <div class="sidebar-bottom"><div class="tiny-label">DATA SOURCE</div><div>Google Sheets → PostgreSQL</div>{% if sheet_link %}<a href="{{ sheet_link }}" target="_blank" rel="noopener">Open source sheet ↗</a>{% else %}<span>Demo inventory</span>{% endif %}<p>Changes sync automatically. Password column is excluded.</p></div>
