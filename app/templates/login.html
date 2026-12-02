@@ -56,11 +56,12 @@
         </div>
         <h2 id="auth-title">Welcome back<span class="orange">.</span></h2>
         <p class="auth-description">Sign in to open your fleet workspace.</p>
+        {% if password_reset %}<p role="status">Password updated. Sign in with your new password.</p>{% endif %}
         {% if error %}<div class="error" id="login-error" role="alert">{{ error }}</div>{% endif %}
         <form action="/login" method="post" novalidate>
           <div class="field">
-            <label for="username">ADMIN USERNAME</label>
-            <input id="username" name="username" type="text" autocomplete="username" placeholder="Enter admin username" required autofocus {% if error %}aria-invalid="true" aria-describedby="login-error"{% endif %}>
+            <label for="username">USERNAME</label>
+            <input id="username" name="username" type="text" autocomplete="username" placeholder="Enter username" required autofocus {% if error %}aria-invalid="true" aria-describedby="login-error"{% endif %}>
           </div>
           <div class="field">
             <label for="password">PASSWORD</label>
@@ -69,7 +70,10 @@
           <div class="form-footnote"><span class="secure-dot" aria-hidden="true"></span> Session protected · Internal use</div>
           <button type="submit" class="login-button">Enter fleet manager <span aria-hidden="true">↗</span></button>
         </form>
-        <div class="help-note">Having access trouble? Contact the fleet portal administrator.</div>
+        <div class="help-note">
+          <a href="/register">Request an account</a>
+          {% if recovery_enabled %} · <a href="/forgot-password">Forgot password?</a>{% endif %}
+        </div>
       </div>
       <div class="auth-footer"><span>EDGE FLEET <b>FLEET</b></span><span>EDGE AI · EDGE AI OPERATIONS</span></div>
     </section>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request an account · Edge AI Fleet Manager</title>
+  <link rel="stylesheet" href="/static/login.css">
+</head>
+<body>
+<main class="shell">
+  <section class="auth-card" aria-labelledby="registration-title">
+    <h1 id="registration-title">Request an account</h1>
+    {% if submitted %}
+      <p role="status">If your details are eligible, your request will be reviewed by a fleet administrator.</p>
+    {% else %}
+      <p>A fleet administrator must approve access before you can sign in.</p>
+      {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+      <form action="/register" method="post">
+        <div class="field"><label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" maxlength="128" required>
+        </div>
+        <div class="field"><label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        </div>
+        <div class="field"><label for="password">Password (at least 15 characters)</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" minlength="15" maxlength="1024" required>
+        </div>
+        <button class="login-button" type="submit">Submit request</button>
+      </form>
+    {% endif %}
+    <p><a href="/login">Back to sign in</a></p>
+  </section>
+</main>
+</body>
+</html>
